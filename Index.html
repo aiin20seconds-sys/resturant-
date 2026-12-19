@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Qasim Restaurant — Quick Table Order</title>
+  <style>
+    :root {
+      --bg: #fff8f0;
+      --card: #ffffff;
+      --ink: #1b1815;
+      --muted: #635b53;
+      --accent: #e03131;
+      --accent-dark: #a61e1e;
+      --gold: #f59f00;
+      --green: #15803d;
+      --border: #efe2d3;
+      --soft: #fffaf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #ffe8cc 0%, var(--bg) 58%); color: var(--ink); padding: 16px 14px 104px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 500px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 10px 26px rgba(27, 24, 21, 0.06); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .top-pill { display: inline-block; background: #fff0f0; color: var(--accent-dark); border: 1px solid #ffc9c9; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; letter-spacing: 0.3px; }
+    .table-badge { background: #ecfdf5; color: var(--green); border: 1px solid #bbf7d0; font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px; }
+    h1 { font-size: 24px; line-height: 1.22; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .trust-box { background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; }
+    .trust-num { font-size: 15px; font-weight: 800; color: var(--accent-dark); }
+    .trust-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .field-label { display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+    .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 10px; }
+    .t-btn { padding: 9px 4px; border-radius: 11px; border: 1px solid var(--border); background: var(--soft); font-weight: 800; font-size: 13px; cursor: pointer; color: var(--ink); }
+    .t-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--ink); outline: none; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .cat-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .cat-tab { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--soft); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .cat-tab.active { background: #1b1815; color: #fff; border-color: #1b1815; }
+    .item-card { border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 11px; background: #fffdfb; }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-weight: 800; font-size: 15.5px; }
+    .tag-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .veg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .veg { background: #16a34a; }
+    .nonveg { background: #dc2626; }
+    .badge { background: #dcfce7; color: var(--green); font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .item-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; }
+    .price { font-size: 17px; font-weight: 800; color: var(--accent-dark); }
+    .strike { font-size: 12.5px; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 800; font-size: 16px; cursor: pointer; }
+    .qty-val { min-width: 18px; text-align: center; font-weight: 800; }
+    .reward-box { background: linear-gradient(135deg, #fff9db 0%, #ffe8cc 100%); border: 1.5px dashed var(--gold); border-radius: 18px; padding: 16px; text-align: center; }
+    .reward-btn { margin-top: 10px; background: var(--accent); color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; width: 100%; }
+    .coupon-code { display: none; margin-top: 10px; background: #ffffff; border: 2px solid var(--green); color: var(--green); font-weight: 800; font-size: 13.5px; padding: 10px; border-radius: 12px; }
+    .preview-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 12px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: pre-line; color: #1e293b; margin-top: 10px; line-height: 1.45; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .ghost-btn { text-decoration: none; text-align: center; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13.5px; border: 1px solid var(--border); color: var(--ink); background: #fff; cursor: pointer; }
+    .copy-btn { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+    .share-btn { background: #fff4e6; border-color: #ffd8a8; color: #a63306; }
+    .order-bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 500px; background: #1b1815; color: #fff; border-radius: 18px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); z-index: 50; }
+    .order-cta { background: #22c55e; color: #052e16; text-decoration: none; font-weight: 800; font-size: 13.5px; padding: 11px 14px; border-radius: 12px; white-space: nowrap; border: none; cursor: pointer; }
+    .warn-text { color: var(--accent-dark); font-size: 12px; font-weight: 700; margin-top: 6px; display: none; }
+    #jsErrorBox { display: none; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 10px; border-radius: 12px; font-size: 12px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="jsErrorBox"></div>
+
+    <div class="card">
+      <div class="top-row">
+        <span class="top-pill">DIRECT TABLE ORDER &bull; ZERO WAIT</span>
+        <span class="table-badge" id="activeTablePill">Table: Select Karein</span>
+      </div>
+      <h1>Al-Qasim Restaurant</h1>
+      <p class="sub">
+        <strong>Chef &amp; Owner: Ubaid Shaikh</strong> &mdash; Special Mughlai, Tandoori &amp; Indian Cuisine.<br />
+        Dish chuniye, Table Number confirm kijiye, aur seedha WhatsApp par KOT slip bhejiye.
+      </p>
+      <div class="trust-grid">
+        <div class="trust-box"><div class="trust-num">Fresh</div><div class="trust-lbl">Live Kitchen Prep</div></div>
+        <div class="trust-box"><div class="trust-num">Instant KOT</div><div class="trust-lbl">WhatsApp Order Slip</div></div>
+        <div class="trust-box"><div class="trust-num">Exact</div><div class="trust-lbl">Table Tracking</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Step 1: Table Number &amp; Details</div>
+      <label class="field-label">Quick Table Select (ya neeche likhein)</label>
+      <div class="table-grid" id="tableButtons"></div>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="tableInput">Table No. *</label>
+          <input class="input" id="tableInput" type="text" placeholder="Jaise: T-04 ya 4" oninput="syncTableFromInput()" />
+        </div>
+        <div>
+          <label class="field-label" for="guestName">Aapka Naam (Optional)</label>
+          <input class="input" id="guestName" type="text" placeholder="Jaise: Rahul" oninput="updateOrderBar()" />
+        </div>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <label class="field-label" for="kitchenNote">Taste / Spice Note (Optional)</label>
+        <input class="input" id="kitchenNote" type="text" placeholder="Jaise: Kam teekha, extra onions, raita saath mein" oninput="updateOrderBar()" />
+      </div>
+      <div class="warn-text" id="tableWarn">Kripya Table Number select ya enter karein.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Step 2: Dishes Chuniye (7 Specials)</div>
+      <div class="cat-tabs" id="catTabs">
+        <button type="button" class="cat-tab active" onclick="filterCategory('All', this)">Sabhi (7)</button>
+        <button type="button" class="cat-tab" onclick="filterCategory('Starters', this)">Starters</button>
+        <button type="button" class="cat-tab" onclick="filterCategory('Main Course', this)">Main Course</button>
+        <button type="button" class="cat-tab" onclick="filterCategory('Breads & Rice', this)">Breads &amp; Rice</button>
+        <button type="button" class="cat-tab" onclick="filterCategory('Drinks & Combos', this)">Drinks &amp; Combos</button>
+      </div>
+      <div id="menuList"></div>
+    </div>
+
+    <div class="card">
+      <div class="reward-box">
+        <div style="font-weight: 800; font-size: 16px;">Table Scan Special Offer</div>
+        <p class="sub" style="margin-top: 4px;">Offer unlock karein &mdash; KOT slip mein apne aap jud jayega.</p>
+        <button type="button" class="reward-btn" id="unlockBtn" onclick="unlockReward()">Special Table Benefit Unlock Karein</button>
+        <div class="coupon-code" id="couponBox">Unlocked: TABLE10 &mdash; Complimentary Sweet / ₹50 Off on ₹499+</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Live KOT / WhatsApp Slip Preview</div>
+      <p class="sub">Yahi exact KOT / Table Order Slip WhatsApp par bheji jayegi:</p>
+      <div class="preview-box" id="msgPreview"></div>
+      <div class="btn-grid">
+        <button type="button" class="ghost-btn copy-btn" id="copySlipBtn" onclick="copyOrderSlip()">Copy KOT Slip</button>
+        <button type="button" class="ghost-btn share-btn" onclick="sharePage()">Dosto Ko Share Karein</button>
+        <a class="ghost-btn" href="tel:+917489493737">Call Counter</a>
+        <a class="ghost-btn" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=Al-Qasim+Restaurant">Location</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-bar">
+    <div>
+      <div style="font-size: 12px; color: #d4d4d8;">
+        <span id="barTableLabel">No Table</span> &bull; <span id="total-items">0</span> dishes
+      </div>
+      <div style="font-size: 17px; font-weight: 800;">Total: ₹<span id="total-amount">0</span></div>
+    </div>
+    <button type="button" class="order-cta" id="whatsappOrderBtn" onclick="sendWhatsAppOrder()">WhatsApp Order &rarr;</button>
+  </div>
+
+  <script>
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("jsErrorBox");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "JS Error: " + e.message + " (Line " + e.lineno + ")";
+      }
+    });
+
+    var WHATSAPP_NUMBER = "917489493737";
+    var BRAND_NAME = "Al-Qasim Restaurant";
+    var CHEF_OWNER_NAME = "Ubaid Shaikh";
+    var REWARD_TEXT = "TABLE10 - Special Table Offer";
+    var TOTAL_TABLES = 10;
+
+    var catalog = [
+      { id: 0, name: "Paneer Tikka Roll", category: "Starters", veg: true, badge: "Best Seller", desc: "Smoky char-grilled paneer with mint chutney", price: 180, strike: 220, qty: 0 },
+      { id: 1, name: "Crispy Chilli Potato", category: "Starters", veg: true, badge: "Hot & Crispy", desc: "Tossed in sweet-spicy sesame glaze", price: 160, strike: 199, qty: 0 },
+      { id: 2, name: "Butter Paneer Masala", category: "Main Course", veg: true, badge: "Chef Special", desc: "Rich velvety tomato-cashew gravy", price: 260, strike: 310, qty: 0 },
+      { id: 3, name: "Chicken Tikka Masala", category: "Main Course", veg: false, badge: "Popular", desc: "Juicy roasted chicken in spiced gravy", price: 320, strike: 380, qty: 0 },
+      { id: 4, name: "Dal Makhani + 2 Butter Naan", category: "Breads & Rice", veg: true, badge: "Combo", desc: "Slow-cooked overnight black lentil & butter naan", price: 240, strike: 290, qty: 0 },
+      { id: 5, name: "Hyderabadi Dum Biryani", category: "Breads & Rice", veg: true, badge: "Aromatic", desc: "Long-grain basmati rice with raita & salan", price: 250, strike: 300, qty: 0 },
+      { id: 6, name: "Masala Cold Coffee / Mojito", category: "Drinks & Combos", veg: true, badge: "Chilled", desc: "Refreshing drink served chilled at table", price: 110, strike: 140, qty: 0 }
+    ];
+
+    var selectedTable = "";
+    var currentCategory = "All";
+    var rewardUnlocked = false;
+    var kotCounter = 1;
+
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+    function initTableButtons() {
+      var wrap = document.getElementById("tableButtons");
+      if (!wrap) return;
+      var html = "";
+      for (var i = 1; i <= TOTAL_TABLES; i++) {
+        var tLabel = "T-" + pad2(i);
+        html += '<button type="button" class="t-btn" data-table="' + tLabel + '" onclick="selectTable(\'' + tLabel + '\')">' + tLabel + "</button>";
+      }
+      wrap.innerHTML = html;
+
+      var params = new URLSearchParams(window.location.search);
+      var urlTable = params.get("table");
+      if (urlTable && urlTable.trim() !== "") {
+        var clean = urlTable.trim();
+        selectTable(/^\d+$/.test(clean) ? "T-" + pad2(parseInt(clean, 10)) : clean);
+      }
+    }
+
+    function selectTable(tVal) {
+      selectedTable = String(tVal || "").trim();
+      var input = document.getElementById("tableInput");
+      if (input) input.value = selectedTable;
+      var warn = document.getElementById("tableWarn");
+      if (warn) warn.style.display = "none";
+      var btns = document.querySelectorAll(".t-btn");
+      for (var i = 0; i < btns.length; i++) {
+        var dt = (btns[i].getAttribute("data-table") || "").toLowerCase();
+        btns[i].className = dt === selectedTable.toLowerCase() ? "t-btn active" : "t-btn";
+      }
+      updateOrderBar();
+    }
+
+    function syncTableFromInput() {
+      var input = document.getElementById("tableInput");
+      selectedTable = input ? input.value.trim() : "";
+      if (selectedTable) {
+        var warn = document.getElementById("tableWarn");
+        if (warn) warn.style.display = "none";
+      }
+      var btns = document.querySelectorAll(".t-btn");
+      for (var i = 0; i < btns.length; i++) {
+        var dt = (btns[i].getAttribute("data-table") || "").toLowerCase();
+        btns[i].className = dt === selectedTable.toLowerCase() ? "t-btn active" : "t-btn";
+      }
+      updateOrderBar();
+    }
+
+    function filterCategory(cat, tabEl) {
+      currentCategory = cat;
+      var tabs = document.querySelectorAll(".cat-tab");
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+      if (tabEl) tabEl.classList.add("active");
+      renderMenu();
+    }
+
+    function renderMenu() {
+      var list = document.getElementById("menuList");
+      if (!list) return;
+      var filtered = currentCategory === "All"
+        ? catalog
+        : catalog.filter(function (item) { return item.category === currentCategory; });
+
+      var html = "";
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        html += '<div class="item-card">' +
+          '<div class="item-head">' +
+            '<div class="item-name">' + item.name + '</div>' +
+            '<div class="tag-row">' +
+              '<span class="veg-dot ' + (item.veg ? "veg" : "nonveg") + '"></span>' +
+              '<span class="badge">' + item.badge + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="sub" style="margin-top:4px;">' + item.desc + '</p>' +
+          '<div class="item-foot">' +
+            '<div><span class="price">₹' + item.price + '</span><span class="strike">₹' + item.strike + '</span></div>' +
+            '<div class="qty-controls">' +
+              '<button type="button" class="qty-btn" onclick="changeQty(' + item.id + ', -1)">-</button>' +
+              '<span class="qty-val" id="qty-' + item.id + '">' + item.qty + '</span>' +
+              '<button type="button" class="qty-btn" onclick="changeQty(' + item.id + ', 1)">+</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    function changeQty(id, delta) {
+      for (var i = 0; i < catalog.length; i++) {
+        if (catalog[i].id === id) {
+          catalog[i].qty = Math.max(0, catalog[i].qty + delta);
+          var el = document.getElementById("qty-" + id);
+          if (el) el.textContent = catalog[i].qty;
+          break;
+        }
+      }
+      updateOrderBar();
+    }
+
+    function unlockReward() {
+      rewardUnlocked = true;
+      document.getElementById("couponBox").style.display = "block";
+      document.getElementById("unlockBtn").textContent = "Table Benefit Unlock Ho Gaya";
+      updateOrderBar();
+    }
+
+    function getOrderSummary() {
+      var picked = catalog.filter(function (i) { return i.qty > 0; });
+      var totalItems = 0, totalAmount = 0;
+      for (var i = 0; i < picked.length; i++) {
+        totalItems += picked[i].qty;
+        totalAmount += picked[i].price * picked[i].qty;
+      }
+      var guest = (document.getElementById("guestName").value || "").trim();
+      var note = (document.getElementById("kitchenNote").value || "").trim();
+      return { picked: picked, totalItems: totalItems, totalAmount: totalAmount, guest: guest, note: note };
+    }
+
+    function buildKotSlip(kotNo) {
+      var s = getOrderSummary();
+      var tableText = selectedTable || "NOT SELECTED";
+      var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+      var lines = [
+        "==============================",
+        "KOT / TABLE ORDER SLIP",
+        BRAND_NAME,
+        "Chef / Owner: " + CHEF_OWNER_NAME,
+        "Slip No: KOT-" + pad2(kotNo) + " | Time: " + timeStr,
+        "Table No.: " + tableText
+      ];
+      if (s.guest) lines.push("Guest: " + s.guest);
+      lines.push("------------------------------");
+      lines.push("DISHES & QTY:");
+      if (s.picked.length === 0) {
+        lines.push("- [Koi dish select nahi ki gayi]");
+      } else {
+        for (var i = 0; i < s.picked.length; i++) {
+          var it = s.picked[i];
+          lines.push((i + 1) + ". " + it.name + " x " + it.qty + " = ₹" + (it.price * it.qty));
+        }
+      }
+      lines.push("------------------------------");
+      lines.push("Total Items: " + s.totalItems);
+      lines.push("Grand Total: ₹" + s.totalAmount);
+      lines.push("Note: " + (s.note || "None"));
+      if (rewardUnlocked) lines.push("Offer: " + REWARD_TEXT);
+      lines.push("==============================");
+      return lines.join("\n");
+    }
+
+    function updateOrderBar() {
+      var s = getOrderSummary();
+      document.getElementById("total-items").textContent = s.totalItems;
+      document.getElementById("total-amount").textContent = s.totalAmount;
+      document.getElementById("activeTablePill").textContent = selectedTable ? "Table: " + selectedTable : "Table: Select Karein";
+      document.getElementById("barTableLabel").textContent = selectedTable || "No Table";
+      document.getElementById("msgPreview").textContent = buildKotSlip(kotCounter);
+    }
+
+    function sendWhatsAppOrder() {
+      var s = getOrderSummary();
+      if (!selectedTable) {
+        d
